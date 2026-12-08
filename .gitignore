@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+*.pyc
+secret_notes.db
+
+git config --global user.name "MahmoudAboshark"
+git config --global user.email "mahmoud.aboshark505@gmail.com"

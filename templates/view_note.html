@@ -1,0 +1,91 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ note["title"] }} | SecretNotes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <header class="topbar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <span class="logo">S</span>
+            SecretNotes
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="logout-button">
+            Back to Dashboard
+        </a>
+    </header>
+
+    <main class="main-content">
+
+        <section class="note-form-card">
+
+            <p class="eyebrow">PROTECTED NOTE</p>
+
+            <h1>{{ note["title"] }}</h1>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            {% if content is none %}
+
+                <div class="locked-state">
+                    <div class="lock-icon">🔐</div>
+                    <h2>This note is encrypted</h2>
+                    <p>Enter your account password to decrypt and read it.</p>
+                </div>
+
+                <form method="POST">
+
+                    <label for="password">Account Password</label>
+
+                    <input
+                        type="password"
+                        name="password"
+                        id="password"
+                        placeholder="Enter your password"
+                        required
+                        autofocus
+                    >
+
+                    <button type="submit" class="primary-button">
+                        Decrypt Note
+                    </button>
+
+                </form>
+
+            {% else %}
+
+                <div class="decrypted-label">
+                    Note decrypted successfully
+                </div>
+
+                <div class="note-content">
+                    {{ content }}
+                </div>
+
+                <a href="{{ url_for('dashboard') }}" class="view-button">
+                    Back to My Notes
+                </a>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

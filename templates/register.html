@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecretNotes | Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <header class="topbar">
+        <a href="{{ url_for('home') }}" class="brand">
+            <span class="logo">S</span>
+            SecretNotes
+        </a>
+    </header>
+
+    <main class="main-content">
+
+        <section class="note-form-card">
+
+            <p class="eyebrow">GET STARTED</p>
+
+            <h1>Create Your Account</h1>
+
+            <p class="section-description">
+                Create an account to start protecting your private notes.
+            </p>
+
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="flash-message">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form method="POST" action="{{ url_for('register') }}">
+
+                <label for="username">Username</label>
+
+                <input
+                    type="text"
+                    id="username"
+                    name="username"
+                    placeholder="Choose a username"
+                    minlength="3"
+                    maxlength="50"
+                    required
+                >
+
+                <label for="password">Master Password</label>
+
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="At least 8 characters"
+                    minlength="8"
+                    required
+                >
+
+                <button type="submit" class="primary-button">
+                    Create My Account
+                </button>
+
+            </form>
+
+            <p class="section-description" style="margin-top: 20px; text-align: center;">
+                Already have an account?
+                <a href="{{ url_for('home') }}" style="color: #22d3ee;">
+                    Login
+                </a>
+            </p>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

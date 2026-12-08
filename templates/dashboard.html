@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecretNotes | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-container">
+
+    <header class="topbar">
+        <a href="{{ url_for('dashboard') }}" class="brand">
+            <span class="logo">S</span>
+            SecretNotes
+        </a>
+
+        <div class="user-info">
+            <a href="{{ url_for('database_view') }}" class="logout-button" target="_blank">Database</a>
+            <span>{{ username }}</span>
+            <a href="{{ url_for('logout') }}" class="logout-button">Logout</a>
+        </div>
+    </header>
+
+    <main class="main-content">
+
+        <section class="welcome-section">
+            <p class="eyebrow">YOUR PRIVATE SPACE</p>
+            <h1>Your Private Notes</h1>
+            <p>Create, encrypt and protect your personal thoughts.</p>
+        </section>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="flash-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <section class="note-form-card">
+            <h2>Create a New Note</h2>
+            <p class="section-description">
+                Your note content will be encrypted using AES-256-GCM.
+            </p>
+
+            <form action="{{ url_for('create_new_note') }}" method="POST">
+
+                <label for="title">Note Title</label>
+                <input
+                    type="text"
+                    id="title"
+                    name="title"
+                    placeholder="Enter note title"
+                    maxlength="100"
+                    required
+                >
+                <label for="content">Note Content</label>
+                <textarea
+                    id="content"
+                    name="content"
+                    rows="6"
+                    placeholder="Write your secret note..."
+                    required
+                ></textarea>
+
+                <label for="password">Account Password</label>
+                <input
+                    type="password"
+                    id="password"
+                    name="password"
+                    placeholder="Enter your account password"
+                    required
+                >
+
+                <button type="submit" class="primary-button">
+                    Encrypt & Save Note
+                </button>
+
+            </form>
+        </section>
+
+        <section class="notes-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Your Notes</h2>
+                    <p class="section-description">
+                        Your encrypted notes are stored securely.
+                    </p>
+                </div>
+
+                <span class="notes-count">{{ notes|length }} Notes</span>
+            </div>
+
+            {% if notes %}
+
+                <div class="notes-grid">
+
+                    {% for note in notes %}
+
+                        <div class="note-card">
+
+                            <div class="note-icon">🔒</div>
+
+                            <h3>{{ note["title"] }}</h3>
+
+                            <p class="note-date">
+                                {{ note["created_at"] }}
+                            </p>
+
+                            <span class="encrypted-label">
+                                AES Encrypted
+                            </span>
+
+                            <a
+                                href="{{ url_for('view_note', note_id=note['id']) }}"
+                                class="view-button"
+                            >
+                                View Note
+                            </a>
+
+                            <form
+                                action="{{ url_for('remove_note', note_id=note['id']) }}"
+                                method="POST"
+                                onsubmit="return confirm('Delete this note permanently?');"
+                            >
+                                <button type="submit" class="delete-button">
+                                    Delete Note
+                                </button>
+                            </form>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">📝</div>
+                    <h3>No notes yet</h3>
+                    <p>Create your first private note above.</p>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+    <footer>
+        SecretNotes &copy; 2026 | Your Privacy Matters
+    </footer>
+
+</div>
+
+</body>
+</html>
