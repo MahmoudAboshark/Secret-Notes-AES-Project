@@ -35,8 +35,8 @@ def _build_sbox():
 
 SBOX = _build_sbox()
 
-RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36, 0x6C, 0xD8, 0xAB, 0x4D]
-
+RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36, 0x6C, 0xD8, 0xAB, 0x4D]   # Round Constants
+# Key Expansion Operation
 
 def _xtime(a):
     a <<= 1
@@ -46,8 +46,8 @@ def _xtime(a):
 
 
 def _expand_key(key):
-    nk = len(key) // 4
-    nr = nk + 6
+    nk = len(key) // 4   # Key Size / 32
+    nr = nk + 6          # num of rounds
     words = [list(key[4 * i:4 * i + 4]) for i in range(nk)]
 
     for i in range(nk, 4 * (nr + 1)):
