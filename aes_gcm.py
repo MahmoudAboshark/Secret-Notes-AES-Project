@@ -179,14 +179,15 @@ def encrypt(key, nonce, plaintext, aad=b""):
         raise ValueError("GCM nonce must be 12 bytes")
 
     cipher = AES256(key)
-    h = int.from_bytes(cipher.encrypt_block(b"\x00" * 16), "big")
-    j0 = nonce + b"\x00\x00\x00\x01"
+    h = int.from_bytes(cipher.encrypt_block(b"\x00" * 16), "big")  # \[H = AES_K(0^{128})]
+    j0 = nonce + b"\x00\x00\x00\x01"  # nonce = 12 byte , + 4 byte to be 16 byte
 
     ciphertext = _ctr(cipher, j0, plaintext)
 
-    s = _ghash(h, aad, ciphertext)
+    s = _ghash(h, aad, ciphertext)  # GHASH
     tag_mask = int.from_bytes(cipher.encrypt_block(j0), "big")
-    tag = (s ^ tag_mask).to_bytes(16, "big")
+    tag = (s ^ tag_mask).to_bytes(16, "big")  # [Tag = GHASH XOR AES_K(J0)]
+
 
     return ciphertext + tag
 
@@ -195,17 +196,17 @@ def decrypt(key, nonce, data, aad=b""):
     """Check the tag, then return the plaintext. Raises InvalidTag on any change."""
     if len(nonce) != 12:
         raise ValueError("GCM nonce must be 12 bytes")
-    if len(data) < 16:
+    if len(data) < 16:  # Authentication Tag = 16 .. if = 16 this is an empty note and that's not be an error .
         raise InvalidTag("ciphertext is too short")
 
-    ciphertext = data[:-16]
-    tag = data[-16:]
+    ciphertext = data[:-16] # data is all bytes except final 16 bytes
+    tag = data[-16:] # tag is final 16 bytes
 
-    cipher = AES256(key)
+    cipher = AES256(key)  # Same steps in Encrypt to confirm this data (h,j0,s) to confirm that tag is correct
     h = int.from_bytes(cipher.encrypt_block(b"\x00" * 16), "big")
     j0 = nonce + b"\x00\x00\x00\x01"
 
-    s = _ghash(h, aad, ciphertext)
+    s = _ghash(h, aad, ciphertext) 
     tag_mask = int.from_bytes(cipher.encrypt_block(j0), "big")
     expected = (s ^ tag_mask).to_bytes(16, "big")
 
