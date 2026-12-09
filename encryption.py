@@ -1,8 +1,8 @@
 import os
 import base64
+import hashlib
 
-from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
+from aes_gcm import encrypt as aes_encrypt
 
 
 def generate_salt():
@@ -10,42 +10,22 @@ def generate_salt():
 
 
 def derive_key(password, salt):
-    kdf = Scrypt(
+    return hashlib.scrypt(
+        password.encode("utf-8"),
         salt=salt,
-        length=32,
         n=2**14,
         r=8,
-        p=1
+        p=1,
+        dklen=32,
+        maxmem=64 * 1024 * 1024
     )
-    return kdf.derive(password.encode("utf-8"))
 
 
 def encrypt_note(content, key):
-    aes = AESGCM(key)
     nonce = os.urandom(12)
-
-    encrypted = aes.encrypt(
-        nonce,
-        content.encode("utf-8"),
-        None
-    )
+    encrypted = aes_encrypt(key, nonce, content.encode("utf-8"))
 
     return (
         base64.b64encode(nonce).decode("utf-8"),
         base64.b64encode(encrypted).decode("utf-8")
     )
-
-
-def decrypt_note(nonce, ciphertext, key):
-    aes = AESGCM(key)
-
-    nonce_bytes = base64.b64decode(nonce)
-    ciphertext_bytes = base64.b64decode(ciphertext)
-
-    decrypted = aes.decrypt(
-        nonce_bytes,
-        ciphertext_bytes,
-        None
-    )
-
-    return decrypted.decode("utf-8")

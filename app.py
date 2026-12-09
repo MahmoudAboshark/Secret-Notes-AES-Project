@@ -5,7 +5,7 @@ from flask import (
 
 import os
 
-from cryptography.exceptions import InvalidTag
+from aes_gcm import InvalidTag
 
 from database import (
     get_connection,
@@ -21,9 +21,10 @@ from database import (
 
 from encryption import (
     derive_key,
-    encrypt_note,
-    decrypt_note
+    encrypt_note
 )
+
+from decryption import decrypt_note
 
 
 app = Flask(__name__)
@@ -133,7 +134,6 @@ def login():
 
     flash("Invalid username or password.")
     return redirect(url_for("home"))
-
 
 @app.route("/dashboard")
 def dashboard():
@@ -255,7 +255,6 @@ def remove_note(note_id):
 
     return redirect(url_for("dashboard"))
 
-
 @app.route("/logout")
 def logout():
 
@@ -306,11 +305,84 @@ def database_view():
     return render_template_string(DATABASE_TEMPLATE, users=users, notes=notes)
 
 
+CRYPTO_LAB_TEMPLATE = """
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Crypto Lab</title>
+</head>
+<body>
+<h1>Note lifecycle, step by step</h1>
+
+{% if not steps %}
+<form method="POST">
+  <p>Test password: <input type="password" name="password" required></p>
+  <p>Note text: <input type="text" name="text" value="a secret between us" required></p>
+  <button type="submit">Run</button>
+</form>
+{% else %}
+<table border="1" cellpadding="6">
+<tr><th>Step</th><th>Value</th></tr>
+{% for name, value in steps %}
+<tr><td>{{ name }}</td><td style="font-family: monospace">{{ value }}</td></tr>
+{% endfor %}
+</table>
+<p><a href="{{ url_for('crypto_lab') }}">Try again</a></p>
+{% endif %}
+
+</body>
+</html>
+"""
+
+
+@app.route("/crypto-lab", methods=["GET", "POST"])
+def crypto_lab():
+
+    if "user_id" not in session:
+        return redirect(url_for("home"))
+
+    steps = None
+
+    if request.method == "POST":
+
+        password = request.form.get("password", "")
+        text = request.form.get("text", "")
+
+        salt = get_user_salt(session["user_id"])
+
+        if not salt:
+            flash("No salt stored for this account.")
+            return redirect(url_for("crypto_lab"))
+
+        key = derive_key(password, salt)
+
+        nonce, ciphertext = encrypt_note(text, key)
+        decrypted = decrypt_note(nonce, ciphertext, key)
+
+        tampered = ("B" if ciphertext[0] != "B" else "C") + ciphertext[1:]
+        try:
+            decrypt_note(nonce, tampered, key)
+            tamper_result = "Decrypted anyway - this should not happen"
+        except InvalidTag:
+            tamper_result = "InvalidTag raised"
+
+        steps = [
+            ("Password", "*" * len(password)),
+            ("Salt from database", salt.hex()),
+            ("Key after scrypt", key.hex()),
+            ("Nonce", nonce),
+            ("Ciphertext + tag", ciphertext),
+            ("Decrypted", decrypted),
+            ("One character changed", tamper_result),
+        ]
+
+    return render_template_string(CRYPTO_LAB_TEMPLATE, steps=steps)
+
+
 if __name__ == "__main__":
 
     import threading
     import webbrowser
 
     threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
-
-    app.run(debug=True, use_reloader=False)
