@@ -11,14 +11,14 @@ def _build_sbox():
         p = p ^ ((p << 1) & 0xFF) ^ (0x1B if p & 0x80 else 0)
         p &= 0xFF
 
-        q ^= (q << 1) & 0xFF
+        q ^= (q << 1) & 0xFF        # Multiplicative Inverse
         q ^= (q << 2) & 0xFF
         q ^= (q << 4) & 0xFF
         q &= 0xFF
         if q & 0x80:
             q ^= 0x09
 
-        x = q
+        x = q                       # Affine Transformation
         for shift in (1, 2, 3, 4):
             x ^= ((q << shift) | (q >> (8 - shift))) & 0xFF
         x ^= 0x63
