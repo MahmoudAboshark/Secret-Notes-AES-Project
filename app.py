@@ -380,9 +380,11 @@ def crypto_lab():
     return render_template_string(CRYPTO_LAB_TEMPLATE, steps=steps)
 
 
-if __name__ == "__main__":
+if _name_ == "_main_":
 
     import threading
     import webbrowser
 
     threading.Timer(1.0, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
+
+    app.run(debug=True, use_reloader=False)
